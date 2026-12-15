@@ -1,0 +1,21 @@
+{
+  "id": "demo-b",
+  "title": "Демо B · табличная форма",
+  "version": "1.0",
+  "description": "Второй профиль проверяет табличную форму, а не поля. Не ГОСТ.",
+  "rules": [
+    {
+      "id": "B-03",
+      "title": "Сетка таблицы",
+      "clause": "2.1",
+      "kind": "table_columns",
+      "columns": 3
+    },
+    {
+      "id": "B-04",
+      "title": "Повторяемая шапка",
+      "clause": "2.2",
+      "kind": "table_header_row"
+    }
+  ]
+}

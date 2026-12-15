@@ -1,0 +1,22 @@
+{
+  "base": {
+    "title": "Проектный профиль",
+    "description": "Семь исходных демо-правил без дополнительного ТЗ.",
+    "layers": []
+  },
+  "aligned": {
+    "title": "Профиль + совместимое ТЗ",
+    "description": "ТЗ подтверждает левое поле и добавляет верхнее поле. Ссылки на оба источника сохраняются.",
+    "layers": [{"id":"aligned-tz","title":"Демонстрационное ТЗ · согласованное","rules":[
+      {"id":"NC-02","clause":"2.1","title":"Левое поле","category":"Оформление","kind":"margin","field":"left_margin","mm":30,"fixable":true,"severity":"error"},
+      {"id":"NC-08","clause":"2.3","title":"Верхнее поле","category":"Оформление","kind":"margin","field":"top_margin","mm":20,"fixable":true,"severity":"error"}
+    ]}]
+  },
+  "conflict": {
+    "title": "Профиль + конфликтующее ТЗ",
+    "description": "Проектный профиль требует левое поле 30 мм, а ТЗ — 25 мм. Левое поле уходит на согласование, правое можно исправить.",
+    "layers": [{"id":"conflict-tz","title":"Демонстрационное ТЗ · конфликт","rules":[
+      {"id":"NC-02","clause":"2.1","title":"Левое поле","category":"Оформление","kind":"margin","field":"left_margin","mm":25,"fixable":true,"severity":"error"}
+    ]}]
+  }
+}

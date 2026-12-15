@@ -1,0 +1,523 @@
+{
+  "$defs": {
+    "Duplicate": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "clause": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Clause",
+          "type": "string"
+        },
+        "category": {
+          "default": "Оформление",
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "severity": {
+          "default": "warning",
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "fixable": {
+          "const": false,
+          "default": false,
+          "title": "Fixable",
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "duplicate_heading",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "clause",
+        "kind"
+      ],
+      "title": "Duplicate",
+      "type": "object"
+    },
+    "Figure": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "clause": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Clause",
+          "type": "string"
+        },
+        "category": {
+          "default": "Оформление",
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "severity": {
+          "default": "warning",
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "fixable": {
+          "const": false,
+          "default": false,
+          "title": "Fixable",
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "figure_caption",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "clause",
+        "kind"
+      ],
+      "title": "Figure",
+      "type": "object"
+    },
+    "Heading": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "clause": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Clause",
+          "type": "string"
+        },
+        "category": {
+          "default": "Оформление",
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "severity": {
+          "default": "warning",
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "fixable": {
+          "const": false,
+          "default": false,
+          "title": "Fixable",
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "heading",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "clause",
+        "kind",
+        "text"
+      ],
+      "title": "Heading",
+      "type": "object"
+    },
+    "Margin": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "clause": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Clause",
+          "type": "string"
+        },
+        "category": {
+          "default": "Оформление",
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "severity": {
+          "default": "warning",
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "fixable": {
+          "default": false,
+          "title": "Fixable",
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "margin",
+          "title": "Kind",
+          "type": "string"
+        },
+        "field": {
+          "enum": [
+            "left_margin",
+            "right_margin",
+            "top_margin"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "mm": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Mm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "clause",
+        "kind",
+        "field",
+        "mm"
+      ],
+      "title": "Margin",
+      "type": "object"
+    },
+    "Page": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "clause": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Clause",
+          "type": "string"
+        },
+        "category": {
+          "default": "Оформление",
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "severity": {
+          "default": "warning",
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "fixable": {
+          "const": false,
+          "default": false,
+          "title": "Fixable",
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "page",
+          "title": "Kind",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 500,
+          "title": "Width",
+          "type": "number"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "title": "Height",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "clause",
+        "kind",
+        "width",
+        "height"
+      ],
+      "title": "Page",
+      "type": "object"
+    },
+    "TableColumns": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "clause": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Clause",
+          "type": "string"
+        },
+        "category": {
+          "default": "Оформление",
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "severity": {
+          "default": "warning",
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "fixable": {
+          "const": false,
+          "default": false,
+          "title": "Fixable",
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "table_columns",
+          "title": "Kind",
+          "type": "string"
+        },
+        "columns": {
+          "maximum": 63,
+          "minimum": 1,
+          "title": "Columns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "clause",
+        "kind",
+        "columns"
+      ],
+      "title": "TableColumns",
+      "type": "object"
+    },
+    "TableHeader": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "clause": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Clause",
+          "type": "string"
+        },
+        "category": {
+          "default": "Оформление",
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "severity": {
+          "default": "warning",
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "fixable": {
+          "const": false,
+          "default": false,
+          "title": "Fixable",
+          "type": "boolean"
+        },
+        "kind": {
+          "const": "table_header_row",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "clause",
+        "kind"
+      ],
+      "title": "TableHeader",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "version": {
+      "default": "1.0",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,47}$",
+      "title": "Version",
+      "type": "string"
+    },
+    "description": {
+      "default": "Профиль загружен пользователем.",
+      "maxLength": 400,
+      "title": "Description",
+      "type": "string"
+    },
+    "rules": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "duplicate_heading": "#/$defs/Duplicate",
+            "figure_caption": "#/$defs/Figure",
+            "heading": "#/$defs/Heading",
+            "margin": "#/$defs/Margin",
+            "page": "#/$defs/Page",
+            "table_columns": "#/$defs/TableColumns",
+            "table_header_row": "#/$defs/TableHeader"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Page"
+          },
+          {
+            "$ref": "#/$defs/Margin"
+          },
+          {
+            "$ref": "#/$defs/Heading"
+          },
+          {
+            "$ref": "#/$defs/Duplicate"
+          },
+          {
+            "$ref": "#/$defs/Figure"
+          },
+          {
+            "$ref": "#/$defs/TableColumns"
+          },
+          {
+            "$ref": "#/$defs/TableHeader"
+          }
+        ]
+      },
+      "maxItems": 30,
+      "minItems": 1,
+      "title": "Rules",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "rules"
+  ],
+  "title": "ImportedProfile",
+  "type": "object"
+}

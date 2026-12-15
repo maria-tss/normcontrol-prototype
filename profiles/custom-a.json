@@ -1,0 +1,11 @@
+{
+  "id": "demo-a",
+  "title": "Демо A · оформление",
+  "version": "1.0",
+  "description": "Свой профиль для проверки полей и сетки таблицы. Не ГОСТ.",
+  "rules": [
+    {"id":"A-01","title":"Левое поле","clause":"1.1","kind":"margin","field":"left_margin","mm":30,"fixable":true},
+    {"id":"A-02","title":"Правое поле","clause":"1.2","kind":"margin","field":"right_margin","mm":15,"fixable":true},
+    {"id":"A-03","title":"Сетка таблицы","clause":"2.1","kind":"table_columns","columns":2}
+  ]
+}
