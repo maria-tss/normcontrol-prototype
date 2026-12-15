@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NormControl · Свой профиль</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f0;color:#17342a;font:16px/1.5 system-ui,sans-serif}
+header{background:#17342a;color:white;padding:13px max(5%,20px);display:flex;justify-content:space-between;align-items:center;gap:14px}a{color:inherit}main{max-width:1120px;padding:20px;margin:12px auto 50px}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.04;margin:12px 0}h2{font-size:22px;margin:0 0 11px}h3{margin:0 0 6px}.label{letter-spacing:.13em;font-weight:800;font-size:12px;color:#305949}
+.lead{max-width:720px;color:#455f54;margin-bottom:26px}section,.finding{background:#fff;border:1px solid #d5e0d5;border-radius:12px;padding:20px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid section{margin:0}
+button,.upload{display:inline-block;font:inherit;font-weight:680;cursor:pointer;background:#fff;color:#153a2a;border:1px solid #b6cabc;border-radius:7px;padding:8px 11px;min-height:42px}
+button.primary{background:#215339;color:white;border-color:#215339}button[disabled],.disabled{opacity:.52;cursor:not-allowed}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+textarea{width:100%;height:230px;resize:vertical;font:13px/1.5 ui-monospace,Menlo,monospace;color:#17342a;padding:10px;background:#fafcf9;border:1px solid #b6cabc;border-radius:7px}fieldset{border:0;margin:0;padding:0;min-width:0}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.upload:focus-within,:focus-visible{outline:2px solid #245cbd;outline-offset:3px}
+#status{padding:10px 14px;border:1px solid #d5e0d5;background:#f9fbf8;border-radius:7px;min-height:46px}.bad{color:#892a17;border-color:#e7ac9a!important;background:#fff7f3!important}.finding{padding:13px;margin:8px 0;overflow-wrap:anywhere}
+.kpis{display:flex;flex-wrap:wrap;gap:10px}.kpis span{padding:7px 10px;background:#edf5eb;border-radius:7px} small,.muted{color:#455f54}summary{cursor:pointer} pre{white-space:pre-wrap}
+@media(max-width:720px){.grid{grid-template-columns:1fr}header{flex-wrap:wrap}}
+</style></head>
+<body><header><strong>NormControl · 0.4</strong><nav><a href="/">Проверка</a> · <a href="/semantic">Семантика</a></nav></header>
+<main><div class="label">РАБОЧЕЕ МЕСТО / ИМПОРТ ПРОФИЛЯ</div><h1>Проверка по своим правилам</h1>
+<p class="lead">Используйте формализованные требования из JSON. Один и тот же DOCX можно проверить по разным профилям; источник и пункт попадают в каждое замечание.</p>
+<fieldset id="inputs"><div class="grid">
+<section><h2>1. Профиль требований</h2>
+<div class="row"><button id="a">Загрузить демо A</button><button id="b">Загрузить демо B</button><label class="upload">Открыть JSON<input type="file" id="import" accept=".json,application/json"></label></div>
+<textarea id="profile" aria-label="JSON профиля" spellcheck="false" placeholder="Загрузите пример или вставьте JSON"></textarea>
+<div class="row"><button id="validate">Проверить структуру JSON</button></div><small>Поля, формат страницы, заголовки, подписи и параметры таблиц. До 30 правил.</small></section>
+<section><h2>2. Документ</h2>
+<div class="row"><button id="sample">Взять демо-DOCX</button><label class="upload">Открыть DOCX<input type="file" id="doc" accept=".docx"></label></div>
+<p id="selection" class="muted">Документ пока не выбран.</p>
+<div class="row"><button class="primary" id="analyze" disabled>Проверить документ</button>
+<button id="fix" disabled>Исправить допустимое</button></div>
+<p>Программа создаёт отдельную копию. Автоматически меняются только поля, которые профиль явно разрешает исправлять. Таблицы не меняются.</p></section>
+</div></fieldset>
+<p id="status" role="status">Начните с демо A и демо-DOCX.</p>
+<section id="results" hidden><div class="label">РЕЗУЛЬТАТ ПРОВЕРКИ</div><h2 id="report-title"></h2>
+<div class="kpis" id="counts"></div><div class="row"><button id="export" hidden>Скачать отчёт JSON</button><button id="download" hidden>Скачать исправленный DOCX</button></div>
+<div id="findings"></div></section>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id);
+let file=null,pinned=null,shown=null,corrected=null,busy=false;
+const docMime="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+function status(t,bad=false){$("status").textContent=t;$("status").classList.toggle("bad",bad);}
+function buttons(){ $("inputs").disabled=busy; $("analyze").disabled=!file||!$("profile").value.trim(); $("fix").disabled=!pinned||!shown?.summary?.fixable; }
+function invalidate(){pinned=null;shown=null;corrected=null;$("results").hidden=true;buttons();}
+function choose(x){file=x;$("selection").textContent=x?x.name:"Документ пока не выбран.";invalidate();}
+async function guard(fn){
+ if(busy)return;busy=true;buttons();
+ try{await fn();}catch(e){status(e.message||"Не удалось выполнить операцию.",true);}
+ finally{busy=false;buttons();}
+}
+function describe(d){
+ if(typeof d==="string")return d;
+ if(Array.isArray(d))return d.map(x=>{
+  const msg=x.message||x.msg||"Ошибка в поле";
+  const typeNames={"Field required":"обязательное поле","Extra inputs are not permitted":"неизвестное поле","Input should be a valid number":"нужно число","Input should be a valid integer":"нужно целое число"};
+  return (x.path||x.loc?.join(".")||"Профиль")+": "+(typeNames[msg]||msg);
+ }).join("\n");
+ return "Не удалось выполнить операцию.";
+}
+$("status").style.whiteSpace="pre-wrap";
+async function request(path,includeFile=false,hash=null){
+ const f=new FormData();f.append("profile",$("profile").value);
+ if(includeFile)f.append("file",file);if(hash)f.append("ruleset_id",hash);
+ const r=await fetch("/api/custom/"+path,{method:"POST",body:f}), d=await r.json();
+ if(!r.ok)throw Error(describe(d.detail));return d;
+}
+for(const mode of ["a","b"])$(mode).onclick=()=>guard(async()=>{
+ const r=await fetch("/api/custom/example/"+mode);if(!r.ok)throw Error("Профиль недоступен.");
+ $("profile").value=JSON.stringify(await r.json(),null,2);invalidate();status("Загружен профиль "+mode.toUpperCase()+". Документ менять не нужно.");
+});
+$("profile").oninput=()=>{invalidate();status("Профиль отредактирован. Проверьте документ заново.");};
+$("import").onchange=()=>guard(async()=>{const p=$("import").files[0];if(!p)return;if(p.size>65536)throw Error("JSON больше 64 КБ.");$("profile").value=await p.text();invalidate();status("JSON загружен.");$("import").value="";});
+$("doc").onchange=()=>{const p=$("doc").files[0];if(p){if(!/\.docx$/i.test(p.name)||p.size>12*1024*1024){status("Выбери DOCX до 12 МБ.",true);return;}choose(p);status("Теперь можно проверить выбранный документ.");}};
+$("sample").onclick=()=>guard(async()=>{const r=await fetch("/api/demo/with-issues.docx");if(!r.ok)throw Error("Пример недоступен.");choose(new File([await r.blob()],"demo.docx",{type:docMime}));status("Демо-DOCX загружен.");});
+$("validate").onclick=()=>guard(async()=>{const d=await request("validate");status("Профиль принят: "+d.title+". Активных правил: "+d.effective_count+".");});
+function putFinding(d){
+ const card=document.createElement("article");card.className="finding";const title=document.createElement("h3");title.textContent=d.rule_id+" · "+d.title;
+ const place=document.createElement("small");place.textContent=d.location+" · "+d.source+" · п. "+d.clause;
+ const diff=document.createElement("p");diff.textContent="Ожидалось: "+d.expected+". Найдено: "+d.actual+(d.fixable?". Можно исправить автоматически.":". Нужна ручная проверка.");
+ card.append(title,place,diff);return card;
+}
+function show(data,fix){
+ shown=data;corrected=fix||null;$("results").hidden=false;$("report-title").textContent=data.resolution.title;
+ $("counts").replaceChildren(...[
+  fix?"До → после: "+fix.before.issues+" → "+data.summary.issues:"Замечаний: "+data.summary.issues,
+  "Прошли: "+data.summary.passed,"Пропущено: "+data.summary.skipped,"Можно исправить: "+data.summary.fixable
+ ].map(t=>{const x=document.createElement("span");x.textContent=t;return x;}));
+ $("findings").replaceChildren(...data.diagnostics.map(putFinding));
+ $("export").hidden=false;$("download").hidden=!fix;
+}
+$("analyze").onclick=()=>guard(async()=>{invalidate();status("Проверяю…");const d=await request("analyze",true);pinned=d.resolution.ruleset_id;show(d);status("Документ проверен: "+d.resolution.title+".");});
+$("fix").onclick=()=>guard(async()=>{status("Проверяю изменения в отдельной копии…");const d=await request("fix",true,pinned);show(d.after,d);pinned=null;status("Исходник не изменён. Можно скачать исправленную копию.");});
+function save(name,bytes,mime){const url=URL.createObjectURL(new Blob([bytes],{type:mime}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+$("export").onclick=()=>{if(shown)save("normcontrol-report.json",JSON.stringify(shown,null,2),"application/json");};
+$("download").onclick=()=>{if(corrected)save(corrected.filename,Uint8Array.from(atob(corrected.document_b64),x=>x.charCodeAt(0)),docMime);};
+</script></body></html>

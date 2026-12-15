@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NormControl · Семантическая проверка</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f3f5f8;color:#182439;font:16px/1.55 system-ui,sans-serif}
+header{background:#142139;color:white;padding:16px 6%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header a{color:white;text-decoration:none} main{max-width:980px;margin:42px auto;padding:0 20px}
+h1{font-size:clamp(29px,5vw,47px);line-height:1.13;margin:8px 0 14px} h2{margin:0 0 9px}
+small,.muted{color:#4f647d}.section{color:#2e5282;letter-spacing:.13em;font-weight:750;font-size:12px}
+section{background:white;border:1px solid #dfe5ec;border-radius:14px;padding:24px;margin:18px 0}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+button,.file{display:inline-block;font:inherit;font-weight:650;border:1px solid #ccd7e4;border-radius:8px;padding:9px 13px;background:#fff;color:#203b61;cursor:pointer}
+button.primary{background:#244c79;color:white;border-color:#244c79} button:disabled,.busy .file{opacity:.55;cursor:wait}
+select{font:inherit;border:1px solid #ccd7e4;padding:8px;border-radius:6px;color:#203b61;background:#fff} #file{position:absolute;left:-100vw} .file:focus-within{outline:2px solid #356caf}
+blockquote{border-left:4px solid #3c678e;margin:13px 0;padding:10px 15px;background:#f2f6fb;white-space:pre-wrap;overflow-wrap:anywhere}
+#status[aria-busy=true]{color:#355471} #result h2{overflow-wrap:anywhere}
+</style></head>
+<body><header><strong>NormControl · Локальный прототип</strong><a href="/">Назад к формальной проверке</a></header>
+<main><div class="section">СЕМАНТИКА / ДЕМО-ПРОФИЛЬ</div><h1>Что подтверждает текст?</h1>
+<p class="muted">Локальная модель ищет подтверждение конкретного требования. Найденный фрагмент проверяет человек. Программа не исправляет текст.</p>
+<section><h2>Проверить документ</h2><label>Требование: <select id="check"><option value="method">Методика испытаний</option><option value="conditions">Условия проведения</option><option value="numbers">Измеренный результат</option><option value="conclusion">Обоснование вывода</option></select></label><p class="muted">Демонстрационное ТЗ. Для каждого правила анализируются до девяти абзацев нужного раздела (до 500 символов на абзац).</p>
+<div class="controls"><button class="primary" data-case="report">Пример с доказательствами</button><button data-case="bare">Пример без доказательств</button>
+<label class="file">Выбрать DOCX<input id="file" type="file" accept=".docx"></label></div>
+<label><input id="save-history" type="checkbox"> Сохранить сводку проверки на этом Mac</label><p class="muted">Без файла, названия и цитат.</p>
+<p id="status" role="status">Выбери пример или загрузи DOCX.</p></section>
+<section id="result" hidden><div class="section">ЗАКЛЮЧЕНИЕ ДЛЯ ПРОВЕРКИ ЧЕЛОВЕКОМ</div><h2 id="decision"></h2>
+<p id="rule"></p><p id="where"></p><blockquote id="quote" hidden></blockquote><small id="meta"></small></section><section><details><summary>Последние сохранённые проверки</summary><ul id="history"></ul></details></section></main>
+<script>
+const status=document.querySelector('#status'), box=document.querySelector('#result'), file=document.querySelector('#file'), check=document.querySelector('#check');
+const states={evidence:'Найден фрагмент для проверки',not_found:'Подтверждение не найдено в проверенных абзацах',review:'Ответ модели неоднозначен',no_section:'Нужный раздел с текстом не найден'};
+const toast=(text)=>{status.textContent=text;};
+async function refreshHistory(){
+  const target=document.querySelector('#history');
+  try {
+    const d=await (await fetch('/api/semantic/history')).json();
+    const rows=d.length?d.map(x=>new Date(x.checked_at).toLocaleString('ru-RU')+' · '+x.rule+' · '+(states[x.status]??x.status)+' · '+x.elapsed_ms+' мс'):['Сохранённых проверок нет.'];
+    target.replaceChildren(...rows.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
+  } catch { target.textContent='Не удалось открыть журнал.'; }
+}
+refreshHistory();
+async function run(load){
+  box.hidden=true;status.setAttribute('aria-busy','true'); document.body.classList.add('busy');
+  document.querySelectorAll('button').forEach(x=>x.disabled=true);file.disabled=true; check.disabled=true;
+  toast('Запускаю локальную проверку…');
+  try{
+    const doc=await load(), form=new FormData();form.append('file',doc);
+    const response=await fetch('/api/semantic?check='+encodeURIComponent(check.value)+'&save_history='+document.querySelector('#save-history').checked,{method:'POST',body:form}), d=await response.json();
+    if(!response.ok)throw Error(typeof d.detail==='string'?d.detail:'Не удалось проверить документ.');
+    document.querySelector('#decision').textContent=states[d.status] ?? states.review;
+    document.querySelector('#rule').textContent=d.rule.id+' · '+d.rule.source+' · п. '+d.rule.clause+'. '+d.rule.expected;
+    document.querySelector('#where').textContent=d.evidence?'Совпадение: абзац № '+d.evidence.paragraph:'Цитата не выбрана. Окончательное решение принимает эксперт.';
+    const quote=document.querySelector('#quote');quote.hidden=!d.evidence;quote.textContent=d.evidence?.quote??'';
+    document.querySelector('#meta').textContent=(d.examined_paragraphs?d.model+' · '+d.elapsed_ms+' мс · ':'Модель не запускалась · ')+'абзацев: '+d.examined_paragraphs;
+    box.hidden=false;toast('Готово: '+doc.name);await refreshHistory();
+  }catch(e){toast(e.message||'Ошибка локальной проверки');}
+  finally{status.setAttribute('aria-busy','false');document.body.classList.remove('busy');document.querySelectorAll('button').forEach(x=>x.disabled=false);file.disabled=false; check.disabled=false;}
+}
+document.querySelectorAll('[data-case]').forEach(x=>x.addEventListener('click',()=>run(async()=>{
+  const n=x.dataset.case,r=await fetch('/api/semantic/demo/'+n+'.docx');if(!r.ok)throw Error('Пример недоступен.');
+  return new File([await r.blob()],n+'.docx');
+})));
+file.addEventListener('change',()=>{if(file.files.length){const doc=file.files[0];file.value='';run(async()=>doc);}});
+</script></body></html>
