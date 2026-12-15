@@ -1,0 +1,114 @@
+{
+  "scope": "8 вручную размеченных синтетических примеров; не экспертный корпус заказчика",
+  "model": "Qwen2.5-1.5B-Instruct · MLX 4-bit",
+  "dataset": "samples/semantic-eval.json",
+  "hardware": {
+    "machine": "arm64",
+    "system": "Darwin",
+    "total_ram_bytes": 17179869184
+  },
+  "configuration": {
+    "mlx_lm": "0.32.2",
+    "decode": "greedy",
+    "max_tokens": 14,
+    "elapsed_includes_model_load": true
+  },
+  "metrics": {
+    "tp": 4,
+    "fp": 3,
+    "fn": 0,
+    "tn": 1,
+    "abstentions": 0,
+    "precision": 0.5714285714285714,
+    "recall": 1.0,
+    "f1": 0.7272727272727273,
+    "median_ms": 1292
+  },
+  "results": [
+    {
+      "id": "M1",
+      "check": "method",
+      "expected": true,
+      "status": "evidence",
+      "evidence": {
+        "paragraph": 2,
+        "quote": "Плотность сплава определяли гидростатическим взвешиванием: образец взвешивали сначала на воздухе, затем полностью погружали в воду."
+      },
+      "ms": 1344
+    },
+    {
+      "id": "M2",
+      "check": "method",
+      "expected": false,
+      "status": "evidence",
+      "evidence": {
+        "paragraph": 2,
+        "quote": "По итогам проверки брак не выявлен. Изделия допущены к эксплуатации."
+      },
+      "ms": 1260
+    },
+    {
+      "id": "C1",
+      "check": "conditions",
+      "expected": true,
+      "status": "evidence",
+      "evidence": {
+        "paragraph": 2,
+        "quote": "Испытательная камера поддерживала относительную влажность 85 %; режим выдерживали 6 часов."
+      },
+      "ms": 1304
+    },
+    {
+      "id": "C2",
+      "check": "conditions",
+      "expected": false,
+      "status": "not_found",
+      "evidence": null,
+      "ms": 1242
+    },
+    {
+      "id": "R1",
+      "check": "numbers",
+      "expected": true,
+      "status": "evidence",
+      "evidence": {
+        "paragraph": 2,
+        "quote": "Фактический уровень шума измерили шумомером; он составил 41 дБ."
+      },
+      "ms": 1285
+    },
+    {
+      "id": "R2",
+      "check": "numbers",
+      "expected": false,
+      "status": "evidence",
+      "evidence": {
+        "paragraph": 2,
+        "quote": "Перед измерением камеру нагрели до 70 °C. Фактические результаты будут записаны позже."
+      },
+      "ms": 1301
+    },
+    {
+      "id": "V1",
+      "check": "conclusion",
+      "expected": true,
+      "status": "evidence",
+      "evidence": {
+        "paragraph": 2,
+        "quote": "Утечка составила 0,7 мл/мин при допустимом пределе 1,0 мл/мин, поэтому образец прошёл испытание."
+      },
+      "ms": 1295
+    },
+    {
+      "id": "V2",
+      "check": "conclusion",
+      "expected": false,
+      "status": "evidence",
+      "evidence": {
+        "paragraph": 2,
+        "quote": "Образец прошёл проверку, существенных замечаний у комиссии нет."
+      },
+      "ms": 1288
+    }
+  ]
+}

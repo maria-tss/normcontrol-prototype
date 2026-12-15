@@ -1,0 +1,105 @@
+{
+  "scope": "8 вручную размеченных синтетических примеров; не экспертный корпус заказчика",
+  "model": "Qwen3-4B-Instruct-2507 · MLX 4-bit",
+  "dataset": "samples/semantic-eval.json",
+  "hardware": {
+    "machine": "arm64",
+    "system": "Darwin",
+    "total_ram_bytes": 17179869184
+  },
+  "configuration": {
+    "mlx_lm": "0.32.2",
+    "decode": "greedy",
+    "max_tokens": 14,
+    "elapsed_includes_model_load": true
+  },
+  "metrics": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "tn": 4,
+    "abstentions": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "median_ms": 2786
+  },
+  "results": [
+    {
+      "id": "M1",
+      "check": "method",
+      "expected": true,
+      "status": "evidence",
+      "evidence": {
+        "paragraph": 2,
+        "quote": "Плотность сплава определяли гидростатическим взвешиванием: образец взвешивали сначала на воздухе, затем полностью погружали в воду."
+      },
+      "ms": 3618
+    },
+    {
+      "id": "M2",
+      "check": "method",
+      "expected": false,
+      "status": "not_found",
+      "evidence": null,
+      "ms": 2883
+    },
+    {
+      "id": "C1",
+      "check": "conditions",
+      "expected": true,
+      "status": "evidence",
+      "evidence": {
+        "paragraph": 2,
+        "quote": "Испытательная камера поддерживала относительную влажность 85 %; режим выдерживали 6 часов."
+      },
+      "ms": 2983
+    },
+    {
+      "id": "C2",
+      "check": "conditions",
+      "expected": false,
+      "status": "not_found",
+      "evidence": null,
+      "ms": 2696
+    },
+    {
+      "id": "R1",
+      "check": "numbers",
+      "expected": true,
+      "status": "evidence",
+      "evidence": {
+        "paragraph": 2,
+        "quote": "Фактический уровень шума измерили шумомером; он составил 41 дБ."
+      },
+      "ms": 2764
+    },
+    {
+      "id": "R2",
+      "check": "numbers",
+      "expected": false,
+      "status": "not_found",
+      "evidence": null,
+      "ms": 2808
+    },
+    {
+      "id": "V1",
+      "check": "conclusion",
+      "expected": true,
+      "status": "evidence",
+      "evidence": {
+        "paragraph": 2,
+        "quote": "Утечка составила 0,7 мл/мин при допустимом пределе 1,0 мл/мин, поэтому образец прошёл испытание."
+      },
+      "ms": 2513
+    },
+    {
+      "id": "V2",
+      "check": "conclusion",
+      "expected": false,
+      "status": "not_found",
+      "evidence": null,
+      "ms": 2300
+    }
+  ]
+}
