@@ -14,14 +14,14 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.upload:focus-
 .kpis{display:flex;flex-wrap:wrap;gap:10px}.kpis span{padding:7px 10px;background:#edf5eb;border-radius:7px} small,.muted{color:#455f54}summary{cursor:pointer} pre{white-space:pre-wrap}
 @media(max-width:720px){.grid{grid-template-columns:1fr}header{flex-wrap:wrap}}
 </style></head>
-<body><header><strong>NormControl · 0.4</strong><nav><a href="/">Проверка</a> · <a href="/semantic">Семантика</a></nav></header>
+<body><header><strong>NormControl · 0.5</strong><nav><a href="/">Проверка</a> · <a href="/semantic">Семантика</a></nav></header>
 <main><div class="label">РАБОЧЕЕ МЕСТО / ИМПОРТ ПРОФИЛЯ</div><h1>Проверка по своим правилам</h1>
 <p class="lead">Используйте формализованные требования из JSON. Один и тот же DOCX можно проверить по разным профилям; источник и пункт попадают в каждое замечание.</p>
 <fieldset id="inputs"><div class="grid">
 <section><h2>1. Профиль требований</h2>
-<div class="row"><button id="a">Загрузить демо A</button><button id="b">Загрузить демо B</button><label class="upload">Открыть JSON<input type="file" id="import" accept=".json,application/json"></label></div>
+<div class="row"><button id="a">Загрузить демо A</button><button id="b">Загрузить демо B</button><button id="word">Демо Word: стили и списки</button><label class="upload">Открыть JSON<input type="file" id="import" accept=".json,application/json"></label></div>
 <textarea id="profile" aria-label="JSON профиля" spellcheck="false" placeholder="Загрузите пример или вставьте JSON"></textarea>
-<div class="row"><button id="validate">Проверить структуру JSON</button></div><small>Поля, формат страницы, заголовки, подписи и параметры таблиц. До 30 правил.</small></section>
+<div class="row"><button id="validate">Проверить структуру JSON</button></div><small>Поля, заголовки, таблицы, стили, интервалы, отступы и списки. До 30 правил.</small></section>
 <section><h2>2. Документ</h2>
 <div class="row"><button id="sample">Взять демо-DOCX</button><label class="upload">Открыть DOCX<input type="file" id="doc" accept=".docx"></label></div>
 <p id="selection" class="muted">Документ пока не выбран.</p>
@@ -66,6 +66,13 @@ async function request(path,includeFile=false,hash=null){
 for(const mode of ["a","b"])$(mode).onclick=()=>guard(async()=>{
  const r=await fetch("/api/custom/example/"+mode);if(!r.ok)throw Error("Профиль недоступен.");
  $("profile").value=JSON.stringify(await r.json(),null,2);invalidate();status("Загружен профиль "+mode.toUpperCase()+". Документ менять не нужно.");
+});
+$("word").onclick=()=>guard(async()=>{
+ const [rules, doc]=await Promise.all([fetch("/api/custom/example/word"),fetch("/api/custom/word-demo.docx")]);
+ if(!rules.ok||!doc.ok)throw Error("Пример Word недоступен.");
+ $("profile").value=JSON.stringify(await rules.json(),null,2);
+ choose(new File([await doc.blob()],"word-structure.docx",{type:docMime}));
+ status("Профиль C и DOCX загружены. Нажмите «Проверить документ».");
 });
 $("profile").oninput=()=>{invalidate();status("Профиль отредактирован. Проверьте документ заново.");};
 $("import").onchange=()=>guard(async()=>{const p=$("import").files[0];if(!p)return;if(p.size>65536)throw Error("JSON больше 64 КБ.");$("profile").value=await p.text();invalidate();status("JSON загружен.");$("import").value="";});
