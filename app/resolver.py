@@ -39,6 +39,12 @@ def show_constraint(rule):
         return rule["text"]
     if rule["kind"]=="table_columns":
         return f'{rule["columns"]} столбцов'
+    if rule["kind"]=="body_style":
+        return rule["style"]
+    if rule["kind"]=="body_spacing":
+        return f'{rule["multiple"]:g} строки'
+    if rule["kind"]=="body_first_line":
+        return f'{rule["mm"]:g} мм'
     return rule["title"]
 
 

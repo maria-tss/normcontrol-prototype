@@ -16,7 +16,7 @@ from app.safety import UnsafeCorrection
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "web/dist"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-app = FastAPI(title="NormControl", version="0.4.0", description="Локальный прототип нормоконтроля DOCX.")
+app = FastAPI(title="NormControl", version="0.5.0", description="Локальный прототип нормоконтроля DOCX.")
 Demo = Literal["with-issues", "clean"]
 Scenario = Literal["base", "aligned", "conflict"]
 
@@ -143,7 +143,7 @@ def custom_profile_page():
 
 
 @app.get("/api/custom/example/{mode}")
-def custom_profile_example(mode: Literal["a", "b"]):
+def custom_profile_example(mode: Literal["a", "b", "word"]):
     return FileResponse(ROOT / "profiles" / f"custom-{mode}.json", media_type="application/json")
 
 
@@ -188,3 +188,9 @@ def custom_fix(file: Annotated[UploadFile, File(...)], profile: Annotated[str, F
         raise HTTPException(409, str(exc)) from exc
     return {**comparison, "filename": comparison["after"]["filename"],
             "document_b64": base64.b64encode(fixed).decode("ascii")}
+
+
+@app.get("/api/custom/word-demo.docx")
+def word_structure_demo():
+    return FileResponse(ROOT / "samples/word-structure.docx", media_type=DOCX,
+                        filename="word-structure.docx")

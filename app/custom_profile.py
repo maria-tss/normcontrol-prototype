@@ -58,7 +58,26 @@ class TableHeader(RuleBase):
     kind: Literal["table_header_row"]
 
 
-Rule = Annotated[Page | Margin | Heading | Duplicate | Figure | TableColumns | TableHeader,
+class BodyStyle(RuleBase):
+    kind: Literal["body_style"]
+    style: Label
+
+
+class BodySpacing(RuleBase):
+    kind: Literal["body_spacing"]
+    multiple: Annotated[float, Field(ge=0.5, le=4)]
+
+
+class BodyFirstLine(RuleBase):
+    kind: Literal["body_first_line"]
+    mm: Annotated[float, Field(ge=0, le=50)]
+
+
+class ListNumbering(RuleBase):
+    kind: Literal["list_numbering"]
+
+
+Rule = Annotated[Page | Margin | Heading | Duplicate | Figure | TableColumns | TableHeader | BodyStyle | BodySpacing | BodyFirstLine | ListNumbering,
                  Field(discriminator="kind")]
 
 

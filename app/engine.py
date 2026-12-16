@@ -117,6 +117,8 @@ def inspect_document(doc, filename="document.docx", resolution=None):
             "location": location, "expected": expected, "actual": actual, "severity": rule["severity"],
             "fixable": rule["fixable"] and kind == "violation", "kind": kind, "excerpt": excerpt,
         })
+    from app.word_checks import ordinary_paragraphs, line_spacing, first_line_indent, list_numbering
+    body = None
     for rule in resolution["rules"]:
         before = len(diagnostics)
         kind = rule["kind"]
@@ -166,6 +168,44 @@ def inspect_document(doc, filename="document.docx", resolution=None):
                 if not header or header[0].get("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}val", "1") in {"0", "false", "off"}:
                     add(rule, f"Таблица {i}, строка 1", "Первая строка помечена как повторяемый заголовок",
                         "Флаг повторяемого заголовка отсутствует или отключён")
+        elif kind in {"body_style","body_spacing","body_first_line"}:
+            if body is None:
+                body = list(ordinary_paragraphs(doc, heading_level, CAPTION))
+            applicable = bool(body)
+            for i, p in body:
+                place=f"Абзац {i}"
+                if kind=="body_style":
+                    actual=p.style.name if p.style else "Не удалось определить стиль"
+                    if actual.casefold()!=rule["style"].casefold():
+                        add(rule,place,rule["style"],actual,excerpt=p.text[:120])
+                elif kind=="body_spacing":
+                    effective=line_spacing(p,doc)
+                    wanted=f'{rule["multiple"]:g} строки'
+                    if effective.number is None:
+                        add(rule,place,wanted,f"Не удалось определить интервал ({effective.source})",
+                            kind="manual_review",excerpt=p.text[:120])
+                    elif effective.mode!="multiple" or abs(effective.number-rule["multiple"])>0.015:
+                        detail=f"{effective.number:g} строки" if effective.mode=="multiple" else (
+                            f"{effective.number:g} пт ({'точно' if effective.mode=='exact' else 'не менее'})")
+                        add(rule,place,wanted,f"{detail}; {effective.source}",excerpt=p.text[:120])
+                else:
+                    effective=first_line_indent(p,doc)
+                    wanted=f'{rule["mm"]:g} мм'
+                    if effective.number is None:
+                        actual="Отступ задан в символах" if effective.mode=="characters" else "Не удалось определить отступ"
+                        add(rule,place,wanted,f"{actual}; {effective.source}",kind="manual_review",excerpt=p.text[:120])
+                    elif abs(effective.number-rule["mm"])>0.20:
+                        add(rule,place,wanted,f"{effective.number:.2f} мм; {effective.source}",excerpt=p.text[:120])
+        elif kind == "list_numbering":
+            applicable = False
+            for i, p in enumerate(paragraphs, 1):
+                n=list_numbering(p,doc)
+                if n.enabled:
+                    applicable=True
+                    if n.problem:
+                        inspection_only=("ручная" in n.problem or "нескольким уровням" in n.problem)
+                        add(rule,f"Список, абзац {i}","Определены ID списка и его уровень",n.problem,
+                            kind="manual_review" if inspection_only else "violation",excerpt=p.text[:120])
         elif kind == "lexical_evidence":
             index = next((j for j,h in enumerate(headings) if norm_heading(h[2]) == "испытания"),None)
             applicable = index is not None
