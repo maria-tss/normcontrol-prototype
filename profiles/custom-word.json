@@ -1,0 +1,12 @@
+{
+  "id": "demo-word",
+  "title": "Демо C · стили и нумерация",
+  "version": "1.0",
+  "description": "Свой профиль для проверки наследуемых настроек абзацев и структуры списков.",
+  "rules": [
+    {"id":"C-01","title":"Стиль основного текста","clause":"1.1","kind":"body_style","style":"Текст отчёта"},
+    {"id":"C-02","title":"Межстрочный интервал","clause":"1.2","kind":"body_spacing","multiple":1.5},
+    {"id":"C-03","title":"Отступ первой строки","clause":"1.3","kind":"body_first_line","mm":12.5},
+    {"id":"C-04","title":"Структура списков","clause":"2.1","kind":"list_numbering"}
+  ]
+}
