@@ -109,7 +109,7 @@ function App(){
   </section>}
   <section className="panel profile" id="profile"><div className="profile-header"><div><div className="section-no">03 / ПРАВИЛА</div><h2>{resolution?.title??'Профиль правил'}</h2></div><span className="profile-tag"><Icon name="shield"/> Демо · не ГОСТ</span></div><p>{resolution?.description??'Правила для синтетических тестов.'}</p>{resolution&&<div className="rules-meta"><span>Источников: <b>{resolution.source_count}</b></span><span>Активных правил: <b>{resolution.effective_count}</b></span><span>Объединено: <b>{resolution.merged_count}</b></span><span>Конфликтов: <b>{resolution.conflicts.length}</b></span><span title={resolution.ruleset_id}>ID: <code>{resolution.ruleset_id.slice(0,12)}</code></span></div>}<div className="profile-list">{resolution?.entries.map(r=><details key={r.key} className="profile-rule"><summary><span className="code">{r.rule_id}</span><b>{r.title}</b><span className={'pill '+(r.status==='conflict'?'block':r.status==='merged'?'auto':'')}>{r.status==='conflict'?'Конфликт':r.status==='merged'?'Объединено':r.fixable?'Авто':'Активно'}</span><Icon name="chevron" size={14}/></summary><ul>{r.sources.map(x=><li key={x.source_id}>{x.source} · п. {x.clause} · <strong>{x.value}</strong></li>)}</ul></details>)}</div></section>
  </main>
- <footer className="shell footer"><span><Icon name="logo"/> NormControl / прототип 0.4</span><span>Документы обрабатываются локально, без внешних API.</span></footer>
+ <footer className="shell footer"><span><Icon name="logo"/> NormControl / прототип 0.5</span><span>Документы обрабатываются локально, без внешних API.</span></footer>
  </>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);
