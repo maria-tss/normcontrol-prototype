@@ -1,0 +1,87 @@
+{
+  "scope": "four synthetic scans; not customer data",
+  "metric": "exact value after normalization; failed extraction is false",
+  "tesseract": "tesseract 5.5.0",
+  "vlm": {
+    "status": "RUN",
+    "model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+    "snapshot": "2dc2b1f7d13f6ba939bdb21811852ffb5f066727",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.51.3",
+    "load_ms": 757
+  },
+  "results": [
+    {
+      "case": "clean",
+      "method": "ocr",
+      "expected": "AB-1234",
+      "parsed": "AB-1234",
+      "correct": true,
+      "ms": 154,
+      "raw": "SYNTHETIC TEST SHEET\nTest ID: AB-1234\nResult: PASS\n"
+    },
+    {
+      "case": "clean",
+      "method": "vlm",
+      "expected": "AB-1234",
+      "parsed": "AB-1234",
+      "correct": true,
+      "ms": 13106,
+      "raw": "AB-1234"
+    },
+    {
+      "case": "slight-skew",
+      "method": "ocr",
+      "expected": "KT-4712",
+      "parsed": "KT-4712",
+      "correct": true,
+      "ms": 172,
+      "raw": "SYNTHETIC TEST SHEET\nTest ID: KT-4712\nResult: PASS\n"
+    },
+    {
+      "case": "slight-skew",
+      "method": "vlm",
+      "expected": "KT-4712",
+      "parsed": "KT-4712",
+      "correct": true,
+      "ms": 13586,
+      "raw": "Test ID: KT-4712"
+    },
+    {
+      "case": "low-contrast",
+      "method": "ocr",
+      "expected": "NM-5803",
+      "parsed": "NM-5803",
+      "correct": true,
+      "ms": 140,
+      "raw": "SYNTHETIC TEST SHEET\nTest ID: NM-5803\nResult: PASS\n"
+    },
+    {
+      "case": "low-contrast",
+      "method": "vlm",
+      "expected": "NM-5803",
+      "parsed": "NM-5803",
+      "correct": true,
+      "ms": 13412,
+      "raw": "NM-5803"
+    },
+    {
+      "case": "small-blurred",
+      "method": "ocr",
+      "expected": "RX-2097",
+      "parsed": "RX-2097",
+      "correct": true,
+      "ms": 139,
+      "raw": "SYNTHETIC TEST SHEET\n‘Test ID: RX-2097\nResult: PASS\n"
+    },
+    {
+      "case": "small-blurred",
+      "method": "vlm",
+      "expected": "RX-2097",
+      "parsed": "RX-2007",
+      "correct": false,
+      "ms": 13410,
+      "raw": "RX-2007"
+    }
+  ]
+}
