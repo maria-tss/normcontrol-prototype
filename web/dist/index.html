@@ -1,5 +1,41 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f4eb"><title>NormControl · Нормоконтроль документов</title>  <script type="module" crossorigin src="/assets/index-luryhEV-.js"></script>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f4eb"><title>NormControl · Нормоконтроль документов</title>  <script type="module" crossorigin src="/assets/index-luryhEV-.js?ui=3"></script>
   <link rel="stylesheet" crossorigin href="/assets/index-IGH2de01.css">
-</head>
+<style>
+/* Compact workspace layout. Keep the report hierarchy visible without individual cards. */
+:root{background:#f8f9f7;--paper:#fff;--line:#dce4dd;--green:#204135;--ink:#172821;--muted:#54675d}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top-inner{min-height:58px}.top .brand-icon{border-radius:8px}.top nav{margin-left:auto}
+main.shell{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);column-gap:54px}
+.hero{grid-column:1/-1;grid-row:1;margin:0;padding:31px 0 21px;border-radius:0;background:transparent;color:var(--ink);border-bottom:1px solid var(--line);overflow:visible}
+.hero-grid{display:block}.hero-diagram,.guide,.section-no{display:none}
+.hero h1{font-size:clamp(30px,4vw,47px);line-height:1.04;letter-spacing:-.043em;font-weight:720;margin:0 0 10px}
+.hero p{color:var(--muted);max-width:75ch;font-size:15px;line-height:1.45}
+.work-grid{display:contents}
+.panel{padding:0;background:none;border:0;border-radius:0;min-width:0}
+.panel h2{font-size:21px;letter-spacing:-.025em;font-weight:720;margin:0 0 14px}
+.upload-panel{grid-row:2;grid-column:1;padding:22px 0 26px}
+.profile{grid-row:2;grid-column:2;margin:0;padding:22px 0 22px 26px;border-left:1px solid var(--line)}
+.profile .profile-header h2{font-size:18px;line-height:1.2}.profile-header{align-items:flex-start}
+.profile-tag{background:transparent;padding:0;color:var(--muted);font-size:11px}
+.profile-list{grid-template-columns:1fr;gap:0}.profile-list .profile-rule summary{padding:5px 0}.profile p{margin:8px 0}
+.scenario-box{padding:0;margin:0 0 16px;border:0;background:none;border-radius:0}
+.scenario-box select{background:#fff;border-radius:5px}
+.drop{padding:13px;border-radius:5px;background:#fff}
+.drop-icon{background:transparent;border-radius:0}.drop .primary{border-radius:5px}
+.rules-meta{padding:7px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.result{grid-column:1/-1;grid-row:3;margin:0;padding:25px 0;border-top:1px solid var(--line);scroll-margin-top:12px}
+.result h2{font-size:28px}.result-actions button{border-radius:5px}
+.comparison{border:0;border-left:3px solid #67926b;border-radius:0;background:#edf4ed;padding:10px 12px}
+.conflicts{border:0;border-left:3px solid #a2754c;border-radius:0;background:#f8f3ec;padding:10px 13px}
+.conflicts h3{margin:1px 0 8px}.conflict-sources div{border:0;border-radius:0;background:transparent;padding:6px 0}.conflict-sources div+div{padding-left:12px;border-left:1px solid #e8d6bf}
+.stats{gap:0;margin:15px 0 20px;border-block:1px solid var(--line);padding:8px 0}
+.stats .stat,.stats .stat.attention,.stats .stat.green{background:none;border:0;border-radius:0;padding:6px 12px}
+.stats .stat+.stat{border-left:1px solid var(--line)}
+.stats .stat strong{font-size:24px}.findings{border:0;border-radius:0;border-top:1px solid var(--line)}
+.finding summary{padding:9px 5px}.report-extra details{border-radius:0;background:none;border:0;border-top:1px solid var(--line)}
+.footer{border-top:1px solid var(--line);margin-top:12px;padding:13px 0}
+@media(max-width:760px){main.shell{display:block}.work-grid{display:block}.hero{padding:18px 0}.profile{border-left:0;border-top:1px solid var(--line);padding:16px 0}.upload-panel{padding:18px 0}.top nav{gap:8px}.stats .stat:nth-child(3){border-left:0}}
+
+</style></head>
 <body><div id="root"></div></body></html>
